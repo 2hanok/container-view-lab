@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>체중 감량과 어깨·등 풀기 운동 루틴 — 주경야독 2026</title>
+<style>
+body{font-family:sans-serif;max-width:760px;margin:24px auto;padding:0 12px;line-height:1.5}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #ccc;padding:6px 8px;text-align:left}
+th{background:#f2f2f2}
+.note{background:#fff7d6;border:1px solid #e6d27a;padding:8px 10px;margin:12px 0}
+.sum{font-weight:bold;margin:12px 0}
+</style>
+</head>
+<body>
+<h1>체중 감량과 어깨·등 풀기 운동 루틴</h1>
+<p>피트니스 센터 운동 루틴을 정리하는 개인 학습 사이트 · 합성/공개 데이터 사용 · 개인 학습 프로젝트</p>
+<div class="note">합성 자료 · 의료 조언 아님 · 참고해 만든 일반 루틴(개인 기록 아님)</div>
+<div id="sum" class="sum">불러오는 중…</div>
+<table>
+<thead><tr><th>요일</th><th>부위</th><th>목표</th><th>기구</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<details><summary>제외·중복된 줄과 이유</summary><ul id="skipped"></ul></details>
+<script src="process.js"></script>
+<script>
+// 규칙 처리는 process.js(RoutineRules)가 한다. 규칙의 정본은 docs/data/RULES.md 이다.
+var BASE_DATE = "2026-11-22";
+
+fetch("data/routines.csv").then(function(r){ return r.text(); }).then(function(text){
+  var lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(function(l){ return l.trim() !== ""; });
+  lines.shift(); // 맨 윗줄(칸 이름)
+  var res = RoutineRules.judge(lines, 2);
+  var tb = document.getElementById("rows");
+  res.kept.forEach(function(c){
+    var tr = document.createElement("tr");
+    c.forEach(function(v){ var td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+    tb.appendChild(tr);
+  });
+  var ul = document.getElementById("skipped");
+  res.skipped.forEach(function(s){ var li = document.createElement("li"); li.textContent = s; ul.appendChild(li); });
+  if (!res.skipped.length) { var li = document.createElement("li"); li.textContent = "없음"; ul.appendChild(li); }
+  document.getElementById("sum").textContent =
+    "원천 " + res.total + "건 → 제외 " + res.excluded + " · 중복 " + res.dup + " → 표시 " + res.kept.length + "건 · 기준일 " + BASE_DATE + " · 출처 합성 자료";
+}).catch(function(){
+  document.getElementById("sum").textContent = "데이터를 불러오지 못했습니다(data/routines.csv 확인).";
+});
+</script>
+  <hr>
+<p id="status" class="note">마지막 갱신: 배포 전 (아직 Actions가 만든 기록이 없음)</p>
+<script>
+fetch("status.json?" + Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(s){
+  document.getElementById("status").textContent =
+    "마지막 갱신 " + s.updated + " · 검사 " + s.check.passed + "/" + s.check.total + " 통과 · 판 " + s.commit;
+}).catch(function(){});
+</script>
+</body>
+</html>
